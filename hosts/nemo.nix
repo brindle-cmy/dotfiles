@@ -266,6 +266,62 @@ let
               );
           }
           {
+            # option here is the physical command key (after the simple modifications).
+            # Browsers: option + left/right -> command + [ / ]: back / forward, but only when no
+            # text field is focused (there option + left/right stays a word jump).
+            # Needs Karabiner-Core-Service to have Accessibility (it reports the focused element as
+            # accessibility.focused_ui_element.role_string). Only the listed non-text roles
+            # navigate, so an unknown or unreported element falls back to the plain word jump.
+            # Check roles in EventViewer > Variables. With shift held this doesn't apply (word select).
+            description = "nemo: option+left/right -> back/forward in browsers, outside text fields";
+            manipulators =
+              let
+                browserBundleIds = [
+                  "^org\\.mozilla\\.firefox$"
+                  "^com\\.apple\\.Safari$"
+                  "^com\\.google\\.Chrome$"
+                ];
+                nonTextRoles = [
+                  "AXWebArea" # page itself focused (clicked on the page, or just loaded)
+                  "AXLink"
+                  "AXButton"
+                  "AXImage"
+                  "AXStaticText"
+                  "AXHeading"
+                  "AXGroup"
+                  "AXList"
+                  "AXCheckBox"
+                  "AXRadioButton"
+                ];
+                navigate = arrow: bracket: role: {
+                  type = "basic";
+                  from = {
+                    key_code = arrow;
+                    modifiers.mandatory = [ "option" ];
+                  };
+                  to = [
+                    {
+                      key_code = bracket;
+                      modifiers = [ "left_command" ];
+                    }
+                  ];
+                  conditions = [
+                    {
+                      type = "frontmost_application_if";
+                      bundle_identifiers = browserBundleIds;
+                    }
+                    {
+                      type = "variable_if";
+                      name = "accessibility.focused_ui_element.role_string";
+                      value = role;
+                    }
+                  ];
+                };
+              in
+              map (navigate "left_arrow" "open_bracket") nonTextRoles
+              ++ map (navigate "right_arrow" "close_bracket") nonTextRoles;
+          }
+          {
             # control here is the physical fn key (after the simple modifications).
             # macOS text fields jump to line start/end on ctrl + left/right; the word jump is
             # option + left/right. Terminals are left alone: zsh binds ctrl + arrows to word jumps
