@@ -34,6 +34,9 @@
       upgrade = true;
       # uninstall formulae/casks that aren't declared here
       cleanup = "zap";
+      # Without this, brew bundle prints nothing until an install or upgrade has finished, so a slow
+      # download (or a password prompt) looks like a freeze after the last "Using <cask>" line.
+      extraFlags = [ "--verbose" ];
     };
   };
 
