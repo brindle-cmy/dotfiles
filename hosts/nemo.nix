@@ -126,6 +126,28 @@ let
       "82" = off 124 8781824; # ctrl + shift + right
     };
 
+  # "Select the previous / next input source": [ space-ascii space-keycode modifier-mask ], disabled.
+  # Physical fn acts as control, so fn + space (= ctrl + space) switches PL <-> US, easily hit by accident.
+  # Switch the language from the menu bar instead.
+  disabledInputSourceHotKeys =
+    let
+      off = mask: {
+        enabled = false;
+        value = {
+          type = "standard";
+          parameters = [
+            32
+            49
+            mask
+          ];
+        };
+      };
+    in
+    {
+      "60" = off 262144; # ctrl + space
+      "61" = off 786432; # ctrl + option + space
+    };
+
   karabinerConfig = {
     profiles = [
       {
@@ -521,8 +543,9 @@ in
         # A desktop's shortcut only works once that desktop exists (add them in Mission Control).
         # Also disables "Move left/right a space" (ids 79..82, ctrl (+shift) + left/right arrow),
         # so ctrl+arrows reach the terminal for word movement (see home-manager/zsh/zshrc).
+        # Also disables the input source shortcuts (ids 60, 61), see disabledInputSourceHotKeys.
         "com.apple.symbolichotkeys".AppleSymbolicHotKeys =
-          switchToDesktopHotKeys // disabledSpaceArrowHotKeys;
+          switchToDesktopHotKeys // disabledSpaceArrowHotKeys // disabledInputSourceHotKeys;
       };
       # keep desktops in a fixed order, so number N is always the same desktop
       dock.mru-spaces = false;
