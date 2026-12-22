@@ -537,6 +537,9 @@ in
     # no sound when the MacBook powers on
     startup.chime = false;
     defaults = {
+      # Mouse tracking speed (the trackpad has its own setting). macOS default is 0.6875,
+      # the System Settings slider goes from 0 to 3.
+      ".GlobalPreferences"."com.apple.mouse.scaling" = 1.3;
       CustomUserPreferences = {
         # Global shortcuts: ctrl + option + command + 1..9 switches to Desktop (Space) 1..9
         # (sent by Karabiner for physical option + 1..9).
